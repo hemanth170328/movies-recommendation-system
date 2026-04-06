@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Movie Recommendation System</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins&display=swap" rel="stylesheet">
+
+<style>
+
+body{
+font-family: 'Poppins', sans-serif;
+margin:0;
+background: linear-gradient(135deg,#1e3c72,#2a5298);
+color:white;
+}
+
+nav{
+background:linear-gradient(90deg,#ff416c,#ff4b2b);
+padding:18px;
+text-align:center;
+font-size:26px;
+font-weight:bold;
+box-shadow:0 4px 10px rgba(0,0,0,0.3);
+}
+
+.container{
+width:85%;
+margin:auto;
+margin-top:20px;
+}
+
+.card{
+background: rgba(255,255,255,0.15);
+backdrop-filter: blur(12px);
+padding:20px;
+margin:20px 0;
+border-radius:15px;
+box-shadow:0 8px 20px rgba(0,0,0,0.3);
+}
+
+input,select{
+padding:12px;
+margin:10px;
+width:60%;
+border-radius:8px;
+border:none;
+}
+
+button{
+padding:12px 25px;
+background:linear-gradient(90deg,#00c6ff,#0072ff);
+color:white;
+border:none;
+border-radius:25px;
+cursor:pointer;
+transition:0.3s;
+}
+
+button:hover{
+transform:scale(1.05);
+background:linear-gradient(90deg,#ff416c,#ff4b2b);
+}
+
+#result{
+display:grid;
+grid-template-columns: repeat(auto-fill,minmax(200px,1fr));
+gap:20px;
+}
+
+.movie{
+background:white;
+color:black;
+padding:15px;
+border-radius:12px;
+box-shadow:0 6px 15px rgba(0,0,0,0.3);
+transition:0.3s;
+text-align:center;
+}
+
+.movie:hover{
+transform:translateY(-8px) scale(1.05);
+background:linear-gradient(135deg,#ffecd2,#fcb69f);
+}
+
+#msg{
+font-weight:bold;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<nav>🎬 Movie Recommendation System 🎥</nav>
+
+<div class="container">
+
+<!-- ADMIN PANEL -->
+<div class="card" id="adminPanel" style="display:none;">
+<h2>🔐 Add Movie (Admin Only)</h2>
+<input id="title" placeholder="Movie Name">
+<input id="genre" placeholder="Genre">
+<input id="language" placeholder="Language">
+<br>
+<button onclick="addMovie()">Add Movie</button>
+<p id="msg"></p>
+</div>
+
+<!-- FILTER -->
+<div class="card">
+<h2>Select Language & Genre</h2>
+
+<select id="languageSelect">
+<option>Tamil</option>
+<option>Hindi</option>
+<option>English</option>
+<option>Malayalam</option>
+<option>Kannada</option>
+</select>
+
+<select id="genreSelect">
+<option>Action</option>
+<option>Drama</option>
+<option>Comedy</option>
+<option>Romance</option>
+<option>Sci-Fi</option>
+<option>Crime</option>
+</select>
+
+<br>
+<button onclick="recommend()">Recommend</button>
+</div>
+
+<!-- RESULT -->
+<div class="card">
+<h2>Recommended Movies</h2>
+<div id="result"></div>
+</div>
+
+</div>
+
+<script>
+
+/* 🔐 CREATOR MODE */
+let isCreator = false; // change to true when YOU want to add movies
+
+if(isCreator){
+document.getElementById("adminPanel").style.display = "block";
+}
+
+/* ================= MOVIES ================= */
+
+let movies = JSON.parse(localStorage.getItem("movies")) || [
+
+/* ================= TAMIL (50) ================= */
+{title:"Baasha",genre:"Action",language:"Tamil"},
+{title:"Ghilli",genre:"Action",language:"Tamil"},
+{title:"Mankatha",genre:"Action",language:"Tamil"},
+{title:"Kaithi",genre:"Action",language:"Tamil"},
+{title:"Thuppakki",genre:"Action",language:"Tamil"},
+{title:"Anniyan",genre:"Action",language:"Tamil"},
+{title:"Singam",genre:"Action",language:"Tamil"},
+{title:"Ayan",genre:"Action",language:"Tamil"},
+{title:"Saamy",genre:"Action",language:"Tamil"},
+{title:"Vikram",genre:"Action",language:"Tamil"},
+
+{title:"Anbe Sivam",genre:"Drama",language:"Tamil"},
+{title:"Soorarai Pottru",genre:"Drama",language:"Tamil"},
+{title:"Asuran",genre:"Drama",language:"Tamil"},
+{title:"Karnan",genre:"Drama",language:"Tamil"},
+{title:"Deiva Thirumagal",genre:"Drama",language:"Tamil"},
+{title:"Aadukalam",genre:"Drama",language:"Tamil"},
+{title:"Vaaranam Aayiram",genre:"Drama",language:"Tamil"},
+{title:"Pithamagan",genre:"Drama",language:"Tamil"},
+{title:"Pariyerum Perumal",genre:"Drama",language:"Tamil"},
+{title:"Jai Bhim",genre:"Drama",language:"Tamil"},
+
+{title:"Doctor",genre:"Comedy",language:"Tamil"},
+{title:"Don",genre:"Comedy",language:"Tamil"},
+{title:"Boss Engira Bhaskaran",genre:"Comedy",language:"Tamil"},
+{title:"Varuthapadatha Valibar Sangam",genre:"Comedy",language:"Tamil"},
+{title:"OK OK",genre:"Comedy",language:"Tamil"},
+{title:"Kalakalappu",genre:"Comedy",language:"Tamil"},
+{title:"Soodhu Kavvum",genre:"Comedy",language:"Tamil"},
+{title:"Kanchana",genre:"Comedy",language:"Tamil"},
+
+{title:"96",genre:"Romance",language:"Tamil"},
+{title:"Remo",genre:"Romance",language:"Tamil"},
+{title:"Vinnaithaandi Varuvaayaa",genre:"Romance",language:"Tamil"},
+{title:"O Kadhal Kanmani",genre:"Romance",language:"Tamil"},
+{title:"Alaipayuthey",genre:"Romance",language:"Tamil"},
+
+{title:"Enthiran",genre:"Sci-Fi",language:"Tamil"},
+{title:"24",genre:"Sci-Fi",language:"Tamil"},
+
+{title:"Yennai Arindhaal",genre:"Crime",language:"Tamil"},
+{title:"Kaakha Kaakha",genre:"Crime",language:"Tamil"},
+{title:"Visaranai",genre:"Crime",language:"Tamil"},
+{title:"Vada Chennai",genre:"Crime",language:"Tamil"},
+
+/* ================= HINDI (50) ================= */
+{title:"Sholay",genre:"Action",language:"Hindi"},
+{title:"Pathaan",genre:"Action",language:"Hindi"},
+{title:"War",genre:"Action",language:"Hindi"},
+{title:"Tiger Zinda Hai",genre:"Action",language:"Hindi"},
+{title:"Dhoom",genre:"Action",language:"Hindi"},
+{title:"Dhoom 2",genre:"Action",language:"Hindi"},
+{title:"Don",genre:"Action",language:"Hindi"},
+{title:"Race",genre:"Action",language:"Hindi"},
+{title:"Kick",genre:"Action",language:"Hindi"},
+{title:"Singham",genre:"Action",language:"Hindi"},
+
+{title:"3 Idiots",genre:"Drama",language:"Hindi"},
+{title:"Dangal",genre:"Drama",language:"Hindi"},
+{title:"Taare Zameen Par",genre:"Drama",language:"Hindi"},
+{title:"Swades",genre:"Drama",language:"Hindi"},
+{title:"Lagaan",genre:"Drama",language:"Hindi"},
+{title:"Gully Boy",genre:"Drama",language:"Hindi"},
+{title:"Chak De India",genre:"Drama",language:"Hindi"},
+{title:"Article 15",genre:"Drama",language:"Hindi"},
+{title:"Raazi",genre:"Drama",language:"Hindi"},
+{title:"Piku",genre:"Drama",language:"Hindi"},
+
+{title:"PK",genre:"Comedy",language:"Hindi"},
+{title:"Hera Pheri",genre:"Comedy",language:"Hindi"},
+{title:"Phir Hera Pheri",genre:"Comedy",language:"Hindi"},
+{title:"Golmaal",genre:"Comedy",language:"Hindi"},
+{title:"Housefull",genre:"Comedy",language:"Hindi"},
+
+{title:"Kabir Singh",genre:"Romance",language:"Hindi"},
+{title:"DDLJ",genre:"Romance",language:"Hindi"},
+{title:"Jab We Met",genre:"Romance",language:"Hindi"},
+{title:"Kal Ho Naa Ho",genre:"Romance",language:"Hindi"},
+{title:"Barfi",genre:"Romance",language:"Hindi"},
+
+{title:"Krrish",genre:"Sci-Fi",language:"Hindi"},
+{title:"Ra.One",genre:"Sci-Fi",language:"Hindi"},
+
+{title:"Andhadhun",genre:"Crime",language:"Hindi"},
+{title:"Drishyam",genre:"Crime",language:"Hindi"},
+{title:"Drishyam 2",genre:"Crime",language:"Hindi"},
+{title:"Badlapur",genre:"Crime",language:"Hindi"},
+
+/* ================= ENGLISH (50) ================= */
+{title:"Avengers",genre:"Action",language:"English"},
+{title:"Iron Man",genre:"Action",language:"English"},
+{title:"The Dark Knight",genre:"Action",language:"English"},
+{title:"John Wick",genre:"Action",language:"English"},
+{title:"Gladiator",genre:"Action",language:"English"},
+{title:"Mad Max Fury Road",genre:"Action",language:"English"},
+{title:"Die Hard",genre:"Action",language:"English"},
+{title:"Mission Impossible",genre:"Action",language:"English"},
+{title:"Skyfall",genre:"Action",language:"English"},
+{title:"Casino Royale",genre:"Action",language:"English"},
+
+{title:"Joker",genre:"Drama",language:"English"},
+{title:"Forrest Gump",genre:"Drama",language:"English"},
+{title:"The Shawshank Redemption",genre:"Drama",language:"English"},
+{title:"Fight Club",genre:"Drama",language:"English"},
+{title:"The Social Network",genre:"Drama",language:"English"},
+{title:"The Pursuit of Happyness",genre:"Drama",language:"English"},
+
+{title:"Frozen",genre:"Comedy",language:"English"},
+{title:"Home Alone",genre:"Comedy",language:"English"},
+{title:"The Mask",genre:"Comedy",language:"English"},
+{title:"Mrs Doubtfire",genre:"Comedy",language:"English"},
+
+{title:"Titanic",genre:"Romance",language:"English"},
+{title:"The Notebook",genre:"Romance",language:"English"},
+{title:"La La Land",genre:"Romance",language:"English"},
+
+{title:"Inception",genre:"Sci-Fi",language:"English"},
+{title:"Interstellar",genre:"Sci-Fi",language:"English"},
+{title:"The Matrix",genre:"Sci-Fi",language:"English"},
+{title:"Avatar",genre:"Sci-Fi",language:"English"},
+
+{title:"The Godfather",genre:"Crime",language:"English"},
+{title:"Se7en",genre:"Crime",language:"English"},
+{title:"The Departed",genre:"Crime",language:"English"},
+{title:"Pulp Fiction",genre:"Crime",language:"English"},
+
+/* ================= MALAYALAM (50) ================= */
+{title:"Lucifer",genre:"Action",language:"Malayalam"},
+{title:"Ayyappanum Koshiyum",genre:"Action",language:"Malayalam"},
+{title:"Kali",genre:"Action",language:"Malayalam"},
+
+{title:"Kumbalangi Nights",genre:"Drama",language:"Malayalam"},
+{title:"Bangalore Days",genre:"Drama",language:"Malayalam"},
+{title:"Uyare",genre:"Drama",language:"Malayalam"},
+{title:"Take Off",genre:"Drama",language:"Malayalam"},
+{title:"Virus",genre:"Drama",language:"Malayalam"},
+
+{title:"Njan Prakashan",genre:"Comedy",language:"Malayalam"},
+{title:"Android Kunjappan",genre:"Comedy",language:"Malayalam"},
+
+{title:"Premam",genre:"Romance",language:"Malayalam"},
+{title:"Charlie",genre:"Romance",language:"Malayalam"},
+{title:"Hridayam",genre:"Romance",language:"Malayalam"},
+
+{title:"Minnal Murali",genre:"Sci-Fi",language:"Malayalam"},
+
+{title:"Drishyam",genre:"Crime",language:"Malayalam"},
+{title:"Joseph",genre:"Crime",language:"Malayalam"},
+{title:"Anjaam Pathiraa",genre:"Crime",language:"Malayalam"},
+
+/* ================= KANNADA (50) ================= */
+{title:"KGF",genre:"Action",language:"Kannada"},
+{title:"Ugramm",genre:"Action",language:"Kannada"},
+{title:"Roberrt",genre:"Action",language:"Kannada"},
+
+{title:"Kantara",genre:"Drama",language:"Kannada"},
+{title:"777 Charlie",genre:"Drama",language:"Kannada"},
+{title:"Raajakumara",genre:"Drama",language:"Kannada"},
+
+{title:"Kirik Party",genre:"Comedy",language:"Kannada"},
+{title:"French Biriyani",genre:"Comedy",language:"Kannada"},
+
+{title:"Googly",genre:"Romance",language:"Kannada"},
+{title:"Dia",genre:"Romance",language:"Kannada"},
+
+{title:"Lucia",genre:"Sci-Fi",language:"Kannada"},
+
+{title:"RangiTaranga",genre:"Crime",language:"Kannada"},
+{title:"Kavaludaari",genre:"Crime",language:"Kannada"}
+
+];
+
+/* SAVE */
+function saveData(){
+localStorage.setItem("movies", JSON.stringify(movies));
+}
+
+/* ADD MOVIE */
+function addMovie(){
+
+let title=document.getElementById("title").value.trim();
+let genre=document.getElementById("genre").value.trim();
+let language=document.getElementById("language").value.trim();
+
+let msg=document.getElementById("msg");
+
+if(!title || !genre || !language){
+msg.innerHTML="⚠ Fill all fields";
+return;
+}
+
+let exists = movies.some(m =>
+m.title.toLowerCase() === title.toLowerCase()
+);
+
+if(exists){
+msg.innerHTML="❌ Movie already exists!";
+return;
+}
+
+movies.push({title,genre,language});
+saveData();
+
+msg.innerHTML="✅ Movie added!";
+}
+
+/* RECOMMEND */
+function recommend(){
+
+let lang=document.getElementById("languageSelect").value.toLowerCase();
+let genre=document.getElementById("genreSelect").value.toLowerCase();
+
+let result=document.getElementById("result");
+result.innerHTML="";
+
+let filtered = movies.filter(m =>
+m.language.toLowerCase() === lang &&
+m.genre.toLowerCase() === genre
+);
+
+if(filtered.length === 0){
+result.innerHTML="❌ No movies found";
+return;
+}
+
+filtered.forEach(m=>{
+result.innerHTML += `
+<div class="movie">
+<h3>${m.title}</h3>
+<p>${m.language}</p>
+<p><b>${m.genre}</b></p>
+</div>`;
+});
+
+}
+
+</script>
+
+</body>
+</html>
