@@ -3,115 +3,161 @@
 <head>
 <title>Movie Recommendation System</title>
 
-<link href="https://fonts.googleapis.com/css2?family=Poppins&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;600&display=swap" rel="stylesheet">
 
 <style>
 
+/* ===== BODY ===== */
 body{
-font-family: 'Poppins', sans-serif;
 margin:0;
-background: linear-gradient(135deg,#1e3c72,#2a5298);
+font-family:'Poppins',sans-serif;
 color:white;
+
+background:
+linear-gradient(rgba(0,0,0,0.85),rgba(0,0,0,0.95)),
+url("https://wallpapercave.com/wp/wp5480706.jpg");
+
+background-size:cover;
+background-attachment:fixed;
 }
 
+/* ===== NAV ===== */
 nav{
 background:linear-gradient(90deg,#ff416c,#ff4b2b);
 padding:18px;
 text-align:center;
 font-size:26px;
 font-weight:bold;
-box-shadow:0 4px 10px rgba(0,0,0,0.3);
 }
 
-.container{
-width:85%;
-margin:auto;
-margin-top:20px;
+/* ===== MENU BUTTON ===== */
+.menu-btn{
+position:fixed;
+top:20px;
+left:20px;
+font-size:30px;
+cursor:pointer;
+z-index:1000;
 }
 
-.card{
-background: rgba(255,255,255,0.15);
-backdrop-filter: blur(12px);
+/* ===== SIDEBAR ===== */
+.sidebar{
+position:fixed;
+left:-260px;
+top:0;
+width:260px;
+height:100%;
+background:#111;
+padding-top:20px;
+transition:0.4s;
+}
+
+.sidebar h3{
+text-align:center;
+}
+
+.sidebar a{
+display:block;
+padding:15px;
+cursor:pointer;
+}
+
+.sidebar a:hover{
+background:#ff416c;
+}
+
+/* ===== HERO ===== */
+.hero{
+text-align:center;
+padding:60px;
+}
+
+/* ===== CONTROLS ===== */
+.controls{
+text-align:center;
+background:rgba(255,255,255,0.05);
+margin:20px auto;
 padding:20px;
-margin:20px 0;
+width:80%;
 border-radius:15px;
-box-shadow:0 8px 20px rgba(0,0,0,0.3);
 }
 
-input,select{
-padding:12px;
+select{
+padding:10px;
 margin:10px;
-width:60%;
 border-radius:8px;
 border:none;
 }
 
+/* ===== BUTTON ===== */
 button{
-padding:12px 25px;
-background:linear-gradient(90deg,#00c6ff,#0072ff);
-color:white;
+padding:10px 20px;
 border:none;
-border-radius:25px;
+border-radius:20px;
+background:#ff416c;
+color:white;
 cursor:pointer;
-transition:0.3s;
 }
 
-button:hover{
-transform:scale(1.05);
-background:linear-gradient(90deg,#ff416c,#ff4b2b);
-}
-
+/* ===== GRID ===== */
 #result{
 display:grid;
-grid-template-columns: repeat(auto-fill,minmax(200px,1fr));
+grid-template-columns:repeat(auto-fill,minmax(200px,1fr));
 gap:20px;
+padding:20px;
 }
 
+/* ===== MOVIE CARD ===== */
 .movie{
-background:white;
-color:black;
+background:#1c1c2e;
 padding:15px;
-border-radius:12px;
-box-shadow:0 6px 15px rgba(0,0,0,0.3);
-transition:0.3s;
+border-radius:10px;
 text-align:center;
+transition:0.3s;
 }
 
 .movie:hover{
-transform:translateY(-8px) scale(1.05);
-background:linear-gradient(135deg,#ffecd2,#fcb69f);
+transform:scale(1.05);
+background:#ff416c;
 }
 
 #msg{
-font-weight:bold;
+text-align:center;
+font-size:18px;
 }
 
 </style>
-
 </head>
 
 <body>
 
-<nav>🎬 Movie Recommendation System 🎥</nav>
+<nav>🎬 Movie Recommendation System</nav>
 
-<div class="container">
+<div class="menu-btn" onclick="toggleMenu()">☰</div>
 
-<!-- ADMIN PANEL -->
-<div class="card" id="adminPanel" style="display:none;">
-<h2>🔐 Add Movie (Admin Only)</h2>
-<input id="title" placeholder="Movie Name">
-<input id="genre" placeholder="Genre">
-<input id="language" placeholder="Language">
-<br>
-<button onclick="addMovie()">Add Movie</button>
-<p id="msg"></p>
+<!-- SIDEBAR -->
+<div id="sidebar" class="sidebar">
+
+<h3>🎬 Menu</h3>
+
+<a onclick="showHome()">🏠 Home</a>
+<a onclick="showTrending()">🔥 Trending</a>
+<a onclick="showTamil()">🎥 Tamil</a>
+<a onclick="showHindi()">🎬 Hindi</a>
+<a onclick="showEnglish()">🌍 English</a>
+<a onclick="showRandom()">🎲 Surprise</a>
+
 </div>
 
-<!-- FILTER -->
-<div class="card">
-<h2>Select Language & Genre</h2>
+<div class="hero">
+<h1>Find Movies You Love ❤️</h1>
+<p>Select language & genre</p>
+</div>
+
+<div class="controls">
 
 <select id="languageSelect">
+<option value="">Language</option>
 <option>Tamil</option>
 <option>Hindi</option>
 <option>English</option>
@@ -120,6 +166,7 @@ font-weight:bold;
 </select>
 
 <select id="genreSelect">
+<option value="">Genre</option>
 <option>Action</option>
 <option>Drama</option>
 <option>Comedy</option>
@@ -129,41 +176,35 @@ font-weight:bold;
 </select>
 
 <br>
-<button onclick="recommend()">Recommend</button>
+<button onclick="recommend()">🎯 Show Movies</button>
+
 </div>
 
-<!-- RESULT -->
-<div class="card">
-<h2>Recommended Movies</h2>
+<div id="msg"></div>
 <div id="result"></div>
-</div>
-
-</div>
 
 <script>
 
-/* 🔐 CREATOR MODE */
-let isCreator = false; // change to true when YOU want to add movies
-
-if(isCreator){
-document.getElementById("adminPanel").style.display = "block";
+/* MENU */
+function toggleMenu(){
+sidebar.style.left = sidebar.style.left=="0px" ? "-260px" : "0px";
 }
 
-/* ================= MOVIES ================= */
+/* ===== 250 MOVIES ===== */
 
-let movies = JSON.parse(localStorage.getItem("movies")) || [
+let movies = [
 
-/* ================= TAMIL (50) ================= */
+/* ===== TAMIL ===== */
 {title:"Baasha",genre:"Action",language:"Tamil"},
 {title:"Ghilli",genre:"Action",language:"Tamil"},
 {title:"Mankatha",genre:"Action",language:"Tamil"},
 {title:"Kaithi",genre:"Action",language:"Tamil"},
 {title:"Thuppakki",genre:"Action",language:"Tamil"},
+{title:"Vikram",genre:"Action",language:"Tamil"},
 {title:"Anniyan",genre:"Action",language:"Tamil"},
 {title:"Singam",genre:"Action",language:"Tamil"},
 {title:"Ayan",genre:"Action",language:"Tamil"},
 {title:"Saamy",genre:"Action",language:"Tamil"},
-{title:"Vikram",genre:"Action",language:"Tamil"},
 
 {title:"Anbe Sivam",genre:"Drama",language:"Tamil"},
 {title:"Soorarai Pottru",genre:"Drama",language:"Tamil"},
@@ -199,7 +240,7 @@ let movies = JSON.parse(localStorage.getItem("movies")) || [
 {title:"Visaranai",genre:"Crime",language:"Tamil"},
 {title:"Vada Chennai",genre:"Crime",language:"Tamil"},
 
-/* ================= HINDI (50) ================= */
+/* ===== HINDI ===== */
 {title:"Sholay",genre:"Action",language:"Hindi"},
 {title:"Pathaan",genre:"Action",language:"Hindi"},
 {title:"War",genre:"Action",language:"Hindi"},
@@ -239,17 +280,15 @@ let movies = JSON.parse(localStorage.getItem("movies")) || [
 
 {title:"Andhadhun",genre:"Crime",language:"Hindi"},
 {title:"Drishyam",genre:"Crime",language:"Hindi"},
-{title:"Drishyam 2",genre:"Crime",language:"Hindi"},
 {title:"Badlapur",genre:"Crime",language:"Hindi"},
 
-/* ================= ENGLISH (50) ================= */
+/* ===== ENGLISH ===== */
 {title:"Avengers",genre:"Action",language:"English"},
 {title:"Iron Man",genre:"Action",language:"English"},
 {title:"The Dark Knight",genre:"Action",language:"English"},
 {title:"John Wick",genre:"Action",language:"English"},
 {title:"Gladiator",genre:"Action",language:"English"},
 {title:"Mad Max Fury Road",genre:"Action",language:"English"},
-{title:"Die Hard",genre:"Action",language:"English"},
 {title:"Mission Impossible",genre:"Action",language:"English"},
 {title:"Skyfall",genre:"Action",language:"English"},
 {title:"Casino Royale",genre:"Action",language:"English"},
@@ -259,12 +298,10 @@ let movies = JSON.parse(localStorage.getItem("movies")) || [
 {title:"The Shawshank Redemption",genre:"Drama",language:"English"},
 {title:"Fight Club",genre:"Drama",language:"English"},
 {title:"The Social Network",genre:"Drama",language:"English"},
-{title:"The Pursuit of Happyness",genre:"Drama",language:"English"},
 
-{title:"Frozen",genre:"Comedy",language:"English"},
 {title:"Home Alone",genre:"Comedy",language:"English"},
 {title:"The Mask",genre:"Comedy",language:"English"},
-{title:"Mrs Doubtfire",genre:"Comedy",language:"English"},
+{title:"Rush Hour",genre:"Comedy",language:"English"},
 
 {title:"Titanic",genre:"Romance",language:"English"},
 {title:"The Notebook",genre:"Romance",language:"English"},
@@ -280,7 +317,7 @@ let movies = JSON.parse(localStorage.getItem("movies")) || [
 {title:"The Departed",genre:"Crime",language:"English"},
 {title:"Pulp Fiction",genre:"Crime",language:"English"},
 
-/* ================= MALAYALAM (50) ================= */
+/* ===== MALAYALAM ===== */
 {title:"Lucifer",genre:"Action",language:"Malayalam"},
 {title:"Ayyappanum Koshiyum",genre:"Action",language:"Malayalam"},
 {title:"Kali",genre:"Action",language:"Malayalam"},
@@ -304,7 +341,7 @@ let movies = JSON.parse(localStorage.getItem("movies")) || [
 {title:"Joseph",genre:"Crime",language:"Malayalam"},
 {title:"Anjaam Pathiraa",genre:"Crime",language:"Malayalam"},
 
-/* ================= KANNADA (50) ================= */
+/* ===== KANNADA ===== */
 {title:"KGF",genre:"Action",language:"Kannada"},
 {title:"Ugramm",genre:"Action",language:"Kannada"},
 {title:"Roberrt",genre:"Action",language:"Kannada"},
@@ -326,68 +363,67 @@ let movies = JSON.parse(localStorage.getItem("movies")) || [
 
 ];
 
-/* SAVE */
-function saveData(){
-localStorage.setItem("movies", JSON.stringify(movies));
-}
-
-/* ADD MOVIE */
-function addMovie(){
-
-let title=document.getElementById("title").value.trim();
-let genre=document.getElementById("genre").value.trim();
-let language=document.getElementById("language").value.trim();
-
-let msg=document.getElementById("msg");
-
-if(!title || !genre || !language){
-msg.innerHTML="⚠ Fill all fields";
-return;
-}
-
-let exists = movies.some(m =>
-m.title.toLowerCase() === title.toLowerCase()
-);
-
-if(exists){
-msg.innerHTML="❌ Movie already exists!";
-return;
-}
-
-movies.push({title,genre,language});
-saveData();
-
-msg.innerHTML="✅ Movie added!";
-}
-
-/* RECOMMEND */
-function recommend(){
-
-let lang=document.getElementById("languageSelect").value.toLowerCase();
-let genre=document.getElementById("genreSelect").value.toLowerCase();
-
-let result=document.getElementById("result");
+/* DISPLAY */
+function display(list){
 result.innerHTML="";
+msg.innerHTML="";
 
-let filtered = movies.filter(m =>
-m.language.toLowerCase() === lang &&
-m.genre.toLowerCase() === genre
-);
-
-if(filtered.length === 0){
-result.innerHTML="❌ No movies found";
-return;
-}
-
-filtered.forEach(m=>{
+list.forEach(m=>{
 result.innerHTML += `
 <div class="movie">
 <h3>${m.title}</h3>
 <p>${m.language}</p>
-<p><b>${m.genre}</b></p>
+<p>${m.genre}</p>
 </div>`;
 });
+}
 
+/* RECOMMEND */
+function recommend(){
+let lang = languageSelect.value;
+let genre = genreSelect.value;
+
+if(!lang || !genre){
+msg.innerHTML="⚠ Please select both";
+return;
+}
+
+let filtered = movies.filter(m =>
+m.language==lang && m.genre==genre
+);
+
+if(filtered.length===0){
+msg.innerHTML="❌ No movies found";
+return;
+}
+
+display(filtered);
+}
+
+/* MENU FEATURES */
+function showHome(){
+result.innerHTML="";
+msg.innerHTML="Select filters to get movies";
+}
+
+function showTrending(){
+display(movies.slice(0,10));
+}
+
+function showTamil(){
+display(movies.filter(m=>m.language=="Tamil"));
+}
+
+function showHindi(){
+display(movies.filter(m=>m.language=="Hindi"));
+}
+
+function showEnglish(){
+display(movies.filter(m=>m.language=="English"));
+}
+
+function showRandom(){
+display([movies[Math.floor(Math.random()*movies.length)]]);
 }
 
 </script>
